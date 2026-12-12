@@ -117,6 +117,8 @@ class AttenuationEstimate:
     predicted_attenuation_db: float
     method: str
     assumption: str
+    # Unrounded attenuation (dB): what the exposure bands are applied to. predicted_attenuation_db is this value rounded for display.
+    exact_attenuation_db: float = 0.0
 
 
 def estimate_rain_attenuation(
@@ -146,6 +148,7 @@ def estimate_rain_attenuation(
         specific_attenuation_db_km=round(gamma, 4),
         effective_path_length_km=round(d_eff, 2),
         predicted_attenuation_db=round(attenuation, 2),
+        exact_attenuation_db=attenuation,
         method="ITU-R P.838-3 specific attenuation x ITU-R P.530 effective path length",
         assumption=(
             # freq_ghz is reproduced exactly, not rounded: it is the caller's

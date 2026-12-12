@@ -3,6 +3,15 @@
 All notable changes to this project are recorded here. This project is
 published on PyPI: https://pypi.org/project/aei-microwave-link-exposure/.
 
+## [0.3.2] - 2026-12-14 (release candidate, not published)
+
+### Fixed
+
+- **Exposure bands are applied to the unrounded ratio.** The ratio was rounded to 3 decimals before the 0.3 / 0.7 bands, so 22.39 dB / 32 dB (0.6997) was
+  classified as 0.700 and returned `high`. `severity` now uses `exposure_ratio_exact`; `exposure_ratio` is still the 3-decimal display value. New fields
+  `AttenuationEstimate.exact_attenuation_db`, `LinkExposure.exposure_ratio_exact` and `LinkExposure.calculation_version` (2; earlier results are 1). Results
+  saved by earlier versions are not changed by this. Values exactly on a band edge (0.3, 0.7, attenuation equal to the fade margin) keep their band.
+
 ## [0.3.1] - 2026-11-22
 
 Adds an offline edge runner. The library API and every calculated value are unchanged from 0.3.0.

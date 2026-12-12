@@ -53,6 +53,9 @@ class LinkExposure:
     exposure_ratio: float
     severity: Severity
     operational_note: str
+    # Unrounded attenuation / fade margin: the bands are applied to this; exposure_ratio is it rounded to 3 decimals for display.
+    exposure_ratio_exact: float = 0.0
+    calculation_version: int = 2
 
 
 def calculate_exposure(
@@ -103,8 +106,11 @@ def calculate_exposure(
         polarization=link.polarization,
     )
 
-    ratio = round(estimate.predicted_attenuation_db / link.fade_margin_db, 3)
-    severity = _severity(ratio, moderate_threshold, high_threshold)
+    # Classify on the unrounded ratio, then round for display. Before 0.2.1 the ratio was rounded to 3 decimals first, so 22.39 dB / 32 dB
+    # (0.6997) was classified as 0.700 and landed in the high band.
+    exact_ratio = estimate.exact_attenuation_db / link.fade_margin_db
+    ratio = round(exact_ratio, 3)
+    severity = _severity(exact_ratio, moderate_threshold, high_threshold)
 
     if severity == "high":
         note = (
@@ -136,6 +142,8 @@ def calculate_exposure(
         exposure_ratio=ratio,
         severity=severity,
         operational_note=note,
+        exposure_ratio_exact=exact_ratio,
+        calculation_version=2,
     )
 
 

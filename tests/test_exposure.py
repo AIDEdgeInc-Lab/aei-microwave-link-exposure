@@ -146,3 +146,39 @@ def test_summarize_counts_by_severity():
     assert summary.exposed_high == 1
     assert summary.exposed_moderate_plus == 1
     assert "precipitation" in summary.driver
+
+
+# ---------------------------------------------------------------------------
+# Bands are applied to the unrounded ratio (calculation version 2)
+# ---------------------------------------------------------------------------
+import pytest as _pytest
+from aei_mw_exposure import exposure as _exposure_mod
+from aei_mw_exposure.exposure import _severity as _sev
+
+
+@_pytest.mark.parametrize("ratio,expected", [
+    (0.3 - 1e-6, "low"), (0.3, "moderate"), (0.3 + 1e-6, "moderate"),
+    (0.7 - 1e-6, "moderate"), (0.7, "high"), (0.7 + 1e-6, "high"),
+    (1 - 1e-6, "high"), (1.0, "high"), (1 + 1e-6, "high"),
+    (0.6996875, "moderate"), (0.1 + 0.2, "moderate"), (0.0, "low"),
+])
+def test_severity_edges(ratio, expected):
+    assert _sev(ratio, 0.3, 0.7) == expected
+
+
+def test_22_39_over_32_is_moderate_not_high(monkeypatch):
+    """The confirmed regression: 22.39 / 32 = 0.6996875 rounds to 0.700 at 3 decimals but is below the 0.7 band."""
+    from aei_mw_exposure.physics import AttenuationEstimate
+
+    def stub(path_length_km, rain_rate_mm_h, freq_ghz, polarization="V"):
+        return AttenuationEstimate(rain_rate_mm_h=5.0, freq_ghz=freq_ghz, polarization=polarization, path_length_km=path_length_km, k=0.1, alpha=1.0,
+                                   specific_attenuation_db_km=1.0, effective_path_length_km=1.0, predicted_attenuation_db=22.39, method="stub",
+                                   assumption="stub", exact_attenuation_db=22.39)
+    monkeypatch.setattr(_exposure_mod, "estimate_rain_attenuation", stub)
+    link = make_link(fade_margin_db=32.0)
+    wx = weather_for(link, 5.0, 5.0)
+    r = calculate_exposure(link=link, weather_by_site=wx)
+    assert r.severity == "moderate"
+    assert r.exposure_ratio == 0.7
+    assert abs(r.exposure_ratio_exact - 0.6996875) < 1e-12
+    assert r.calculation_version == 2
