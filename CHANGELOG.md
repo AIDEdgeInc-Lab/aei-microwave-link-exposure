@@ -12,6 +12,10 @@ published on PyPI: https://pypi.org/project/aei-microwave-link-exposure/.
   `AttenuationEstimate.exact_attenuation_db`, `LinkExposure.exposure_ratio_exact` and `LinkExposure.calculation_version` (2; earlier results are 1). Results
   saved by earlier versions are not changed by this. Values exactly on a band edge (0.3, 0.7, attenuation equal to the fade margin) keep their band.
 
+### Packaging
+
+- The sdist now carries what its own tests need (`demo/*.py`, `examples/edge/`, `examples/my_sites_example.csv`; see `MANIFEST.in`), so `pytest` runs from an unpacked sdist. The wheel is unchanged.
+
 ## [0.3.1] - 2026-11-22
 
 Adds an offline edge runner. The library API and every calculated value are unchanged from 0.3.0.

@@ -1,0 +1,7 @@
+# The sdist carries what its own tests need, so `pytest` runs from an unpacked sdist: the demo helpers (demo/*.py, imported by
+# tests/test_user_sites.py and tests/test_integration.py; standard library only, no Streamlit needed to import them) and the edge-runner
+# example data (examples/edge/, used by tests/test_edge.py) and the explorer's example CSV (examples/my_sites_example.csv, tests/test_user_sites.py). The wheel is unchanged: it contains only src/aei_mw_exposure.
+include demo/*.py
+recursive-include examples/edge *
+include examples/my_sites_example.csv
+global-exclude __pycache__ *.py[cod]
